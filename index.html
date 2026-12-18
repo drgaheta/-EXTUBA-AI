@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXTUBA-AI | Prototipo v0.1</title>
+<style>
+:root{--navy:#12304a;--blue:#1769aa;--cyan:#eaf4fb;--ink:#172b3a;--muted:#5e7180;--line:#d8e2e9;--bg:#f3f7fa;--white:#fff;--amber:#fff4d6;--red:#fde8e7;--green:#e6f5ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102b43,#1769aa);color:white;padding:28px 20px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:.2px}header p{margin:8px 0 0;color:#dcebf6}
+.badge{display:inline-block;margin-top:14px;padding:5px 10px;border:1px solid #a9cce4;border-radius:20px;font-size:12px}
+main{padding:22px 0 40px}.notice{background:var(--amber);border:1px solid #eed58d;padding:14px 16px;border-radius:12px;margin-bottom:18px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #12304a0a}
+.card h2{font-size:17px;margin:0 0 14px;color:var(--navy)}.field{margin:0 0 13px}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:6px}
+small,.hint{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px}
+select,input{width:100%;padding:11px 12px;border:1px solid #c6d4de;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.primary{background:var(--blue);color:white}.secondary{background:#e8eef3;color:var(--navy)}
+.result{margin-top:18px;display:none}.score{font-size:42px;font-weight:800;color:var(--navy);line-height:1}
+.pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:750;margin:8px 0}
+.low{background:var(--green);color:#17613a}.mid{background:var(--amber);color:#765300}.high{background:var(--red);color:#922d2b}
+.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 5px}th{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+@media(max-width:720px){.grid,.resultgrid{grid-template-columns:1fr}.card{padding:15px}}
+@media print{body{background:white}.actions,header .badge{display:none}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>EXTUBA-AI</h1>
+<p>Prototipo interactivo de apoyo a la evaluación preextubación</p>
+<span class="badge">Versión conceptual v0.1 · Modelo heurístico no validado</span>
+</div></header>
+<main class="wrap">
+<div class="notice"><strong>Uso exclusivo para demostración metodológica.</strong> Este prototipo no es un dispositivo médico, no calcula una probabilidad individual de falla, no está entrenado ni validado con datos clínicos y no debe utilizarse para decidir extubación, reintubación o tratamiento. La decisión corresponde al equipo tratante.</div>
+<div class="grid">
+<section class="card">
+<h2>1. Evaluación neurológica y de vía aérea</h2>
+<div class="field"><label for="commands">¿Obedece órdenes?</label><select id="commands"><option value="">Seleccionar…</option><option value="0">Sí</option><option value="1">No</option></select><small>Registrar la capacidad de obedecer órdenes antes de la extubación.</small></div>
+<div class="field"><label for="cough">Flujo pico de tos (L/min)</label><input id="cough" type="number" min="0" step="1" placeholder="Introducir valor"><small>El prototipo considera disminuido un valor &lt;60 L/min como regla operativa provisional; debe confirmarse en el protocolo.</small></div>
+<div class="field"><label for="suction">Aspiraciones endotraqueales en las 24 h previas</label><input id="suction" type="number" min="0" step="1" placeholder="Número de episodios"><small>Leve: 0–2 · Intermedia: 3–5 · Elevada: ≥6. Varias pasadas en un mismo procedimiento cuentan como un episodio.</small></div>
+</section>
+<section class="card">
+<h2>2. Variables ventilatorias y fuerza inspiratoria</h2>
+<div class="field"><label for="pf">PaO₂/FiO₂ (mmHg)</label><input id="pf" type="number" min="0" step="1" placeholder="Introducir valor"></div>
+<div class="field"><label for="nif">PIMáx / NIF (cmH₂O, valor negativo)</label><input id="nif" type="number" step="1" placeholder="Ej. -32"><small>Se registra el valor con signo. Mayor magnitud negativa indica mayor fuerza inspiratoria.</small></div>
+<div class="field"><label for="rsbi">Índice de Tobin / RSBI (resp/min/L)</label><input id="rsbi" type="number" min="0" step="1" placeholder="Introducir valor"></div>
+</section>
+<section class="card">
+<h2>3. Balance y exposición a ventilación</h2>
+<div class="field"><label for="balance">Balance hídrico de las últimas 24 h (mL)</label><input id="balance" type="number" step="1" placeholder="Ej. 650"></div>
+<div class="field"><label for="days">Duración de ventilación mecánica (días)</label><input id="days" type="number" min="0" step="1" placeholder="Días"></div>
+</section>
+<section class="card">
+<h2>4. Hallazgos pulmonares</h2>
+<div class="field"><label for="pneumonia">Neumonía</label><select id="pneumonia"><option value="">Seleccionar…</option><option value="0">No</option><option value="1">Sí</option></select></div>
+<div class="field"><label for="atelectasis">Atelectasias</label><select id="atelectasis"><option value="">Seleccionar…</option><option value="0">No</option><option value="1">Sí</option></select></div>
+</section>
+</div>
+<div class="actions">
+<button class="primary" onclick="calculate()">Calcular puntuación exploratoria</button>
+<button class="secondary" onclick="resetForm()">Limpiar formulario</button>
+<button class="secondary" onclick="window.print()">Imprimir resultado</button>
+</div>
+<section class="card result" id="result" aria-live="polite">
+<h2>Resultado del prototipo</h2>
+<div class="resultgrid">
+<div><div class="score"><span id="total">—</span><span style="font-size:18px"> / 17</span></div><span id="category" class="pill">—</span><p id="interpretation" class="hint"></p></div>
+<div><table><thead><tr><th>Variable</th><th>Puntos</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+</div>
+<div class="notice" style="margin:16px 0 0">La categoría bajo/intermedio/alto corresponde únicamente a una agrupación heurística preliminar (0–5, 6–10 y 11–17 puntos). No equivale a riesgo porcentual ni a una probabilidad calibrada de reintubación.</div>
+</section>
+<section class="card" style="margin-top:16px">
+<h2>Notas metodológicas del prototipo</h2>
+<ul style="padding-left:20px;line-height:1.55;font-size:13px">
+<li>La puntuación es una hipótesis de trabajo para probar la interfaz, no un modelo predictivo derivado de pacientes.</li>
+<li>Los umbrales de PIMáx, RSBI, tos, PaO₂/FiO₂ y balance son reglas operativas preliminares y requieren revisión antes de cualquier análisis.</li>
+<li>La frecuencia absoluta de aspiraciones debe conservarse como variable cuantitativa en el análisis principal; las categorías se reservan para descripción/exploración.</li>
+<li>Los pesos definitivos deberán estimarse con datos clínicos reales y validación interna adecuada. No se debe interpretar este score como validado.</li>
+</ul>
+</section>
+</main>
+<footer>EXTUBA-AI · Prototipo de investigación · No destinado a uso clínico</footer>
+<script>
+function val(id){const e=document.getElementById(id);return e.value===''?null:Number(e.value)}
+function calculate(){
+ const ids=['commands','cough','suction','pf','nif','rsbi','balance','days','pneumonia','atelectasis'];
+ if(ids.some(id=>val(id)===null)){alert('Complete todos los campos antes de calcular.');return}
+ const v=Object.fromEntries(ids.map(id=>[id,val(id)]));
+ // Heurística v0.1: máximos por variable = 1+2+2+2+2+2+1+2+2+1 = 17.
+ const rows=[];
+ const add=(name,pts)=>rows.push([name,pts]);
+ add('No obedece órdenes',v.commands?1:0);
+ add('Flujo pico de tos disminuido (<60 L/min)',v.cough<60?2:0);
+ add('PaO₂/FiO₂',v.pf>250?0:(v.pf>200?1:2));
+ add('Balance hídrico >500 mL',v.balance>500?1:0);
+ add('PIMáx / NIF',v.nif<=-30?0:(v.nif<=-25?1:2));
+ add('RSBI',v.rsbi<=80?0:(v.rsbi<=105?1:2));
+ add('Aspiraciones endotraqueales/24 h',v.suction<=2?0:(v.suction<=5?1:2));
+ add('Ventilación mecánica',v.days<7?0:(v.days<10?1:2));
+ add('Neumonía',v.pneumonia?2:0);
+ add('Atelectasias',v.atelectasis?1:0);
+ const total=rows.reduce((s,r)=>s+r[1],0);
+ document.getElementById('total').textContent=total;
+ const cat=total<=5?['Bajo','low']:total<=10?['Intermedio','mid']:['Alto','high'];
+ const pill=document.getElementById('category');pill.textContent='Grupo heurístico: '+cat[0];pill.className='pill '+cat[1];
+ document.getElementById('interpretation').textContent='Puntuación exploratoria basada en reglas provisionales. No representa probabilidad de falla ni debe orientar decisiones clínicas.';
+ document.getElementById('breakdown').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+ document.getElementById('result').style.display='block';
+ document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetForm(){document.querySelectorAll('input,select').forEach(e=>e.value='');document.getElementById('result').style.display='none'}
+</script>
+</body></html>
